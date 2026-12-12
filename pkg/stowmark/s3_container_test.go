@@ -23,7 +23,7 @@ func startS3Container(t *testing.T, ctx context.Context) testcontainers.Containe
 
 	s3Container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 		ContainerRequest: testcontainers.ContainerRequest{
-			Image:        "motoserver/moto:5.2.2",
+			Image:        "motoserver/moto:5.2.7",
 			ExposedPorts: []string{"5000/tcp"},
 			Env: map[string]string{
 				"MOTO_SERVICE": "s3",
