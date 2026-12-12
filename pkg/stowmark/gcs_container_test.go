@@ -22,7 +22,7 @@ func startGCSContainer(t *testing.T, ctx context.Context) testcontainers.Contain
 
 	gcsContainer, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 		ContainerRequest: testcontainers.ContainerRequest{
-			Image:        "fsouza/fake-gcs-server:1.55.1",
+			Image:        "fsouza/fake-gcs-server:1.56.1",
 			ExposedPorts: []string{"4443/tcp"},
 			Cmd:          []string{"-scheme", "http"},
 			WaitingFor: wait.ForHTTP("/_internal/healthcheck").
