@@ -31,7 +31,7 @@ func startSMBContainer(
 		ctx,
 		testcontainers.GenericContainerRequest{
 			ContainerRequest: testcontainers.ContainerRequest{
-				Image: "ghcr.io/servercontainers/samba:smbd-only-a3.25.0-s4.23.10-r0",
+				Image: "ghcr.io/servercontainers/samba:smbd-only-a3.25.1-s4.23.14-r0",
 
 				ExposedPorts: []string{
 					"445/tcp",
