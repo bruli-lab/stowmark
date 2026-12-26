@@ -31,7 +31,7 @@ func startSSHContainer(t *testing.T, ctx context.Context, publicKey []byte) test
 		ctx,
 		testcontainers.GenericContainerRequest{
 			ContainerRequest: testcontainers.ContainerRequest{
-				Image: "lscr.io/linuxserver/openssh-server:10.3_p1-r2-ls247",
+				Image: "lscr.io/linuxserver/openssh-server:10.3_p1-r2-ls248",
 
 				ExposedPorts: []string{
 					"2222/tcp",
