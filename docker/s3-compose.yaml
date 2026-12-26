@@ -21,7 +21,7 @@ services:
         retries: 15
 
   s3-client:
-    image: amazon/aws-cli:2.44.5
+    image: amazon/aws-cli:2.44.8
     container_name: stowmark-s3-client
     depends_on:
       s3-server:
