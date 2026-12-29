@@ -84,6 +84,22 @@ and run `stowmark.exe` directly:
 .\stowmark.exe --help
 ```
 
+### Container image
+
+Images for `linux/amd64` and `linux/arm64` are published on every release:
+
+```bash
+docker run --rm \
+  -v "$HOME/documents:/data:ro" \
+  -v /srv/backups/stowmark:/repo \
+  --user "$(id -u):$(id -g)" \
+  ghcr.io/bruli-lab/stowmark:latest \
+  snapshot create /data --repo /repo
+```
+
+The image contains only the `stowmark` binary, without a shell, and runs as a non-root user by default. Pin a version
+(`:v<version>`) for unattended backups.
+
 ### Verify a release
 
 Every release publishes a `checksums.txt` with the SHA-256 of each archive, package and SBOM, signed with

@@ -1,0 +1,7 @@
+# Only what the build needs: the working copy can hold keys and backups
+*
+!go.mod
+!go.sum
+!cmd
+!internal
+!pkg
