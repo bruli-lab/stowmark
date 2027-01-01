@@ -3,25 +3,68 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Stowmark is a simple open-source snapshot and backup tool.">
+    <meta name="description" content="Stowmark is an open source command-line backup tool: deduplicated, immutable snapshots with optional encryption, on local disk, SSH, SMB, S3, Google Cloud Storage or WebDAV.">
     <meta name="theme-color" content="#070B14">
 
-    <meta property="og:title" content="Stowmark">
-    <meta property="og:description" content="Immutable snapshots. Simple restores.">
+    <link rel="canonical" href="https://stowmark.dev/">
+
+    <meta property="og:site_name" content="Stowmark">
+    <meta property="og:title" content="Stowmark — Open source snapshot &amp; backup tool">
+    <meta property="og:description" content="Stowmark is an open source command-line backup tool: deduplicated, immutable snapshots with optional encryption, on local disk, SSH, SMB, S3, Google Cloud Storage or WebDAV.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://stowmark.dev">
+    <meta property="og:url" content="https://stowmark.dev/">
     <meta property="og:image" content="https://stowmark.dev/assets/brand-image.png">
+    <meta property="og:image:width" content="1774">
+    <meta property="og:image:height" content="887">
+    <meta property="og:image:alt" content="Stowmark open source backup tool">
+    <meta name="twitter:card" content="summary_large_image">
 
-    <title>Stowmark — Snapshot & backup tool</title>
+    <title>Stowmark — Open source snapshot &amp; backup tool</title>
 
-    <link rel="icon" href="assets/favicon.png" type="image/png">
+    <link rel="icon" href="assets/favicon.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Stowmark",
+          "url": "https://stowmark.dev/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Stowmark",
+          "url": "https://stowmark.dev/",
+          "description": "Open source command-line tool that creates immutable, content-addressed snapshots and restores them.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Linux, Windows",
+          "image": "https://stowmark.dev/assets/brand-image.png",
+          "license": "https://www.apache.org/licenses/LICENSE-2.0",
+          "downloadUrl": "https://github.com/bruli-lab/stowmark/releases/latest",
+          "sameAs": "https://github.com/bruli-lab/stowmark",
+          "author": {
+            "@type": "Organization",
+            "name": "bruli-lab",
+            "url": "https://github.com/bruli-lab"
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+          }
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
 <header class="site-header">
     <a class="brand" href="/" aria-label="Stowmark home">
-        <img src="assets/title.png" alt="" width="200" height="100">
+        <img src="assets/title.webp" alt="" width="200" height="100">
 <!--        <span>stowmark</span>-->
     </a>
 
@@ -29,7 +72,7 @@
         <a href="#features">Features</a>
         <a href="#projects">Projects</a>
         <a href="#install">Install</a>
-        <a class="nav-docs" href="docs.html">Docs</a>
+        <a class="nav-docs" href="/docs">Docs</a>
         <a href="https://github.com/bruli-lab/stowmark" rel="noreferrer">GitHub</a>
     </nav>
 </header>
@@ -61,7 +104,8 @@
         <div class="hero-visual">
             <figure class="brand-image-card">
                 <img
-                        src="assets/brand-image.png"
+                        src="assets/brand-image.webp"
+                        fetchpriority="high"
                         alt="Stowmark open source backup tool: snapshots, immutable storage, trusted and durable"
                         width="1600"
                         height="900"
@@ -152,7 +196,7 @@
                             Download
                         </a>
                         <a class="project-link project-link-secondary"
-                           href="console.html">
+                           href="/console">
                             Docs
                         </a>
                         <a class="project-link project-link-secondary"
@@ -283,7 +327,7 @@
             <h2>Create your first snapshot</h2>
             <p class="section-description">
                 Every command and option, encryption included, is in the
-                <a href="docs.html">documentation</a>.
+                <a href="/docs">documentation</a>.
             </p>
         </div>
 
