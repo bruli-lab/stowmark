@@ -1291,6 +1291,10 @@ task check
 Use [GitHub Issues](https://github.com/bruli-lab/stowmark/issues) for bug reports, feature requests and design
 discussions.
 
+## Author
+
+Created and maintained by [bruli](https://me.bru-li.me).
+
 ## License
 
 Stowmark is licensed under the
