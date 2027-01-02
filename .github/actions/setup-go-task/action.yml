@@ -6,7 +6,7 @@ inputs:
   task-version:
     description: Task version to install
     required: false
-    default: 'v3.54.0' # renovate: task
+    default: 'v3.55.0' # renovate: task
 
 runs:
   using: composite
