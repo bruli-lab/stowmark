@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Back up a folder from Linux or Windows to a NAS or any SMB share from the command line, with deduplicated and encrypted snapshots and no mounted drive.">
+    <meta name="theme-color" content="#070B14">
+
+    <link rel="canonical" href="https://stowmark.dev/smb-nas-backup">
+
+    <meta property="og:site_name" content="Stowmark">
+    <meta property="og:title" content="Back up Linux or Windows to a NAS over SMB — Stowmark">
+    <meta property="og:description" content="Back up a folder from Linux or Windows to a NAS or any SMB share from the command line, with deduplicated and encrypted snapshots and no mounted drive.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://stowmark.dev/smb-nas-backup">
+    <meta property="og:image" content="https://stowmark.dev/assets/brand-image.png">
+    <meta property="og:image:width" content="1774">
+    <meta property="og:image:height" content="887">
+    <meta property="og:image:alt" content="Stowmark open source backup tool">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>Back up Linux or Windows to a NAS over SMB — Stowmark</title>
+
+    <link rel="icon" href="assets/favicon.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Back up to a NAS over SMB",
+      "description": "Back up a folder from Linux or Windows to a NAS or any SMB share from the command line, with deduplicated and encrypted snapshots and no mounted drive.",
+      "url": "https://stowmark.dev/smb-nas-backup",
+      "image": "https://stowmark.dev/assets/brand-image.png",
+      "author": {
+        "@type": "Organization",
+        "name": "bruli-lab",
+        "url": "https://github.com/bruli-lab"
+      }
+    }
+    </script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="Stowmark home">
+        <img src="assets/title.webp" alt="" width="200" height="100">
+    </a>
+
+    <nav aria-label="Main navigation">
+        <a href="/#features">Features</a>
+        <a href="/#projects">Projects</a>
+        <a href="/#install">Install</a>
+        <a class="nav-docs" href="/docs">Docs</a>
+        <a href="https://github.com/bruli-lab/stowmark" rel="noreferrer">GitHub</a>
+    </nav>
+</header>
+
+<main class="section docs">
+    <aside class="docs-toc" aria-label="Guide contents">
+        <p class="eyebrow">CONTENTS</p>
+        <ol>
+            <li><a href="#before">What you need</a></li>
+            <li><a href="#repository">Create the repository</a></li>
+            <li><a href="#snapshot">Create a snapshot</a></li>
+            <li><a href="#restore">Check and restore</a></li>
+            <li><a href="#retention">Remove old snapshots</a></li>
+            <li><a href="#limits">What this does not protect against</a></li>
+        </ol>
+    </aside>
+
+    <div class="docs-content">
+        <div class="section-heading">
+            <p class="eyebrow">GUIDE</p>
+            <h1 class="docs-title">Back up to a NAS over SMB</h1>
+            <p class="section-description">
+                Keep encrypted, deduplicated snapshots of your files on a NAS or any other SMB share. Stowmark connects to the share itself, so there is nothing to mount.
+            </p>
+        </div>
+
+        <section class="docs-section" id="before">
+            <h2>What you need</h2>
+            <ul class="docs-list">
+                <li>Stowmark installed on the computer whose files you want to back up.</li>
+                <li>A shared folder on the NAS, and a user who can create, modify and delete files in it.</li>
+                <li>Network access to the SMB port of the NAS, 445 by default.</li>
+            </ul>
+            <p>Stowmark does not need to be installed on the NAS.</p>
+        </section>
+
+        <section class="docs-section" id="repository">
+            <h2>Create the repository</h2>
+            <p>
+                Create a key pair first. The private key is needed to back up and to restore: keep a copy of it
+                somewhere other than this computer and the NAS, because an encrypted backup cannot be recovered
+                without it.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="smb-keys">Copy</button>
+                <pre><code id="smb-keys">stowmark key generate --folder ~/.stowmark/keys</code></pre>
+            </div>
+            <p>
+                It writes <code>&lt;key-id&gt;-public.pem</code> and <code>&lt;key-id&gt;-private.pem</code>. Use the
+                names it gave your files in the commands below.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="smb-init">Copy</button>
+                <pre><code id="smb-init">export STOWMARK_SMB_PASSWORD="&lt;password&gt;"
+stowmark init --repo smb://backup@nas.local/backups/laptop \
+  --version 3 --compression zstd \
+  --public-key ~/.stowmark/keys/&lt;key-id&gt;-public.pem</code></pre>
+            </div>
+            <p>
+                In the address, <code>backup</code> is the SMB user, <code>nas.local</code> the NAS,
+                <code>backups</code> the shared folder and <code>laptop</code> a folder inside it. On Windows
+                PowerShell, set the password with <code>$env:STOWMARK_SMB_PASSWORD = "&lt;password&gt;"</code>.
+            </p>
+        </section>
+
+        <section class="docs-section" id="snapshot">
+            <h2>Create a snapshot</h2>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="smb-create">Copy</button>
+                <pre><code id="smb-create">stowmark snapshot create ~/documents \
+  --repo smb://backup@nas.local/backups/laptop \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
+            </div>
+            <p>
+                Run the same command again whenever you want another snapshot. Files that have not changed are not
+                stored twice. To leave files out, add a
+                <a href="/docs#exclude-patterns"><code>.stowmarkignore</code> file</a>.
+            </p>
+        </section>
+
+        <section class="docs-section" id="restore">
+            <h2>Check and restore</h2>
+            <p>List the snapshots to find the one you want, check it, and restore it to an empty folder.</p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="smb-restore">Copy</button>
+                <pre><code id="smb-restore">stowmark snapshot list --repo smb://backup@nas.local/backups/laptop \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem
+
+stowmark snapshot verify --id &lt;snapshot-id&gt; \
+  --repo smb://backup@nas.local/backups/laptop \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem
+
+stowmark snapshot restore --id &lt;snapshot-id&gt; \
+  --repo smb://backup@nas.local/backups/laptop \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem \
+  --destination ~/restored</code></pre>
+            </div>
+        </section>
+
+        <section class="docs-section" id="retention">
+            <h2>Remove old snapshots</h2>
+            <p>
+                Snapshots are kept until you remove them. This keeps one per day for a week, one per week for a month
+                and one per month for a year, and frees the space of the rest. Add <code>--dry-run</code> instead of
+                <code>--prune</code> to see what it would remove.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="smb-forget">Copy</button>
+                <pre><code id="smb-forget">stowmark forget --repo smb://backup@nas.local/backups/laptop \
+  --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
+            </div>
+        </section>
+
+        <section class="docs-section" id="limits">
+            <h2>What this does not protect against</h2>
+            <p>
+                Anyone who can write to the shared folder can also delete the backup, including malware running with
+                the same password. Turn on snapshots of the shared folder if your NAS has them, and keep a second copy
+                somewhere else. Stowmark can also write to
+                <a href="/s3-object-lock-backup">a bucket that refuses to delete backups</a>.
+            </p>
+            <p>File ownership is not stored. Permissions and modification times are, with <code>--version 3</code>.</p>
+        </section>
+
+        <section class="docs-section" id="next">
+            <h2>Next steps</h2>
+            <ul class="docs-list">
+                <li><a href="/#install">Download Stowmark</a> for Linux or Windows.</li>
+                <li><a href="/s3-object-lock-backup">Keep a second copy in S3, protected from deletion</a>.</li>
+                <li>Every option is in the <a href="/docs">command reference</a>.</li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-brand">
+        <img src="assets/favicon.png" alt="" width="32" height="32">
+        <div>
+            <span>stowmark</span>
+            <p>Open source software.</p>
+        </div>
+    </div>
+
+    <div class="footer-projects">
+        <div class="footer-project">
+            <strong>stowmark</strong>
+            <div class="footer-links">
+                <a href="https://github.com/bruli-lab/stowmark">GitHub</a>
+                <a href="https://github.com/bruli-lab/stowmark/releases">Releases</a>
+                <a href="https://github.com/bruli-lab/stowmark/issues">Issues</a>
+            </div>
+        </div>
+
+        <div class="footer-project">
+            <strong>stowmark-console</strong>
+            <div class="footer-links">
+                <a href="https://github.com/bruli-lab/stowmark-console">GitHub</a>
+                <a href="https://github.com/bruli-lab/stowmark-console/releases">Releases</a>
+                <a href="https://github.com/bruli-lab/stowmark-console/issues">Issues</a>
+            </div>
+        </div>
+
+        <div class="footer-project">
+            <strong>stowmark-observability</strong>
+            <div class="footer-links">
+                <a href="https://github.com/bruli-lab/stowmark-observability">GitHub</a>
+                <a href="https://github.com/bruli-lab/stowmark-observability/releases">Releases</a>
+                <a href="https://github.com/bruli-lab/stowmark-observability/issues">Issues</a>
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

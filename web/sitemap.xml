@@ -3,4 +3,6 @@
   <url><loc>https://stowmark.dev/</loc></url>
   <url><loc>https://stowmark.dev/docs</loc></url>
   <url><loc>https://stowmark.dev/console</loc></url>
+  <url><loc>https://stowmark.dev/smb-nas-backup</loc></url>
+  <url><loc>https://stowmark.dev/s3-object-lock-backup</loc></url>
 </urlset>
