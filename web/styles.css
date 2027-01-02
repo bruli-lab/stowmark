@@ -1038,6 +1038,7 @@ nav a[aria-current="page"] {
 }
 
 .docs-section a,
+.feature-card a,
 .quick-start .section-description a {
     color: var(--accent-soft);
 }

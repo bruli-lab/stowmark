@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create encrypted backups that the storage refuses to delete before a date you set, using S3 Object Lock or Google Cloud Storage retention and the open source Stowmark CLI.">
+    <meta name="theme-color" content="#070B14">
+
+    <link rel="canonical" href="https://stowmark.dev/s3-object-lock-backup">
+
+    <meta property="og:site_name" content="Stowmark">
+    <meta property="og:title" content="Immutable backups with S3 Object Lock — Stowmark">
+    <meta property="og:description" content="Create encrypted backups that the storage refuses to delete before a date you set, using S3 Object Lock or Google Cloud Storage retention and the open source Stowmark CLI.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://stowmark.dev/s3-object-lock-backup">
+    <meta property="og:image" content="https://stowmark.dev/assets/brand-image.png">
+    <meta property="og:image:width" content="1774">
+    <meta property="og:image:height" content="887">
+    <meta property="og:image:alt" content="Stowmark open source backup tool">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>Immutable backups with S3 Object Lock — Stowmark</title>
+
+    <link rel="icon" href="assets/favicon.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Immutable backups with S3 Object Lock",
+      "description": "Create encrypted backups that the storage refuses to delete before a date you set, using S3 Object Lock or Google Cloud Storage retention and the open source Stowmark CLI.",
+      "url": "https://stowmark.dev/s3-object-lock-backup",
+      "image": "https://stowmark.dev/assets/brand-image.png",
+      "author": {
+        "@type": "Organization",
+        "name": "bruli-lab",
+        "url": "https://github.com/bruli-lab"
+      }
+    }
+    </script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="Stowmark home">
+        <img src="assets/title.webp" alt="" width="200" height="100">
+    </a>
+
+    <nav aria-label="Main navigation">
+        <a href="/#features">Features</a>
+        <a href="/#projects">Projects</a>
+        <a href="/#install">Install</a>
+        <a class="nav-docs" href="/docs">Docs</a>
+        <a href="https://github.com/bruli-lab/stowmark" rel="noreferrer">GitHub</a>
+    </nav>
+</header>
+
+<main class="section docs">
+    <aside class="docs-toc" aria-label="Guide contents">
+        <p class="eyebrow">CONTENTS</p>
+        <ol>
+            <li><a href="#bucket">Create the bucket</a></li>
+            <li><a href="#mode">Choose the mode</a></li>
+            <li><a href="#repository">Create the repository</a></li>
+            <li><a href="#snapshot">Create a snapshot</a></li>
+            <li><a href="#extend">Keep the protection from running out</a></li>
+            <li><a href="#retention">Remove old snapshots</a></li>
+            <li><a href="#permissions">Permissions</a></li>
+            <li><a href="#gcs">Google Cloud Storage</a></li>
+        </ol>
+    </aside>
+
+    <div class="docs-content">
+        <div class="section-heading">
+            <p class="eyebrow">GUIDE</p>
+            <h1 class="docs-title">Immutable backups with S3 Object Lock</h1>
+            <p class="section-description">
+                Ransomware and stolen credentials can delete an ordinary backup. With Object Lock, the storage itself refuses to delete it until the retention you set has ended.
+            </p>
+        </div>
+
+        <section class="docs-section" id="bucket">
+            <h2>Create the bucket</h2>
+            <p>
+                Create the bucket with Object Lock enabled, which also turns on versioning. Do not set a default
+                retention: Stowmark sets the retention of each object, and a default one would also lock the temporary
+                lock files it has to delete.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="s3-bucket">Copy</button>
+                <pre><code id="s3-bucket">aws s3api create-bucket --bucket my-backups \
+  --region eu-west-1 \
+  --create-bucket-configuration LocationConstraint=eu-west-1 \
+  --object-lock-enabled-for-bucket</code></pre>
+            </div>
+            <p>
+                For an S3-compatible service, set <code>STOWMARK_S3_ENDPOINT</code> and, if it needs it,
+                <code>STOWMARK_S3_PATH_STYLE=true</code>. The service has to support Object Lock.
+            </p>
+        </section>
+
+        <section class="docs-section" id="mode">
+            <h2>Choose the mode</h2>
+            <table class="docs-options">
+                <thead><tr><th>Mode</th><th>Who can delete a backup before the retention ends</th></tr></thead>
+                <tbody>
+                <tr><td><code>governance</code></td><td>Only users with the <code>s3:BypassGovernanceRetention</code> permission. Use it to try things out.</td></tr>
+                <tr><td><code>compliance</code></td><td>Nobody, not even the root account. You pay for the storage until the retention ends, so start with a short period.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="docs-section" id="repository">
+            <h2>Create the repository</h2>
+            <p>
+                This retains everything Stowmark writes for 30 days. Keep a copy of the private key away from this
+                computer: an encrypted backup cannot be recovered without it.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="s3-keys">Copy</button>
+                <pre><code id="s3-keys">stowmark key generate --folder ~/.stowmark/keys</code></pre>
+            </div>
+            <p>
+                It writes <code>&lt;key-id&gt;-public.pem</code> and <code>&lt;key-id&gt;-private.pem</code>. Use the
+                names it gave your files in the commands below.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="s3-init">Copy</button>
+                <pre><code id="s3-init">export AWS_PROFILE="backups"
+export AWS_REGION="eu-west-1"
+stowmark init --repo s3://my-backups/laptop \
+  --version 3 --compression zstd \
+  --public-key ~/.stowmark/keys/&lt;key-id&gt;-public.pem \
+  --object-lock 30d --object-lock-mode governance</code></pre>
+            </div>
+            <p>The command fails if the bucket does not have Object Lock enabled.</p>
+        </section>
+
+        <section class="docs-section" id="snapshot">
+            <h2>Create a snapshot</h2>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="s3-create">Copy</button>
+                <pre><code id="s3-create">stowmark snapshot create ~/documents \
+  --repo s3://my-backups/laptop \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
+            </div>
+        </section>
+
+        <section class="docs-section" id="extend">
+            <h2>Keep the protection from running out</h2>
+            <p>
+                A file that has not changed is stored once and reused by later snapshots, so its retention keeps
+                counting from the first one. Run this regularly, for example every day, to extend the retention of
+                everything your snapshots still use.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="s3-extend">Copy</button>
+                <pre><code id="s3-extend">stowmark retention extend --repo s3://my-backups/laptop \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
+            </div>
+        </section>
+
+        <section class="docs-section" id="retention">
+            <h2>Remove old snapshots</h2>
+            <p>
+                Removing old snapshots works as usual. Whatever is still retained is postponed, and a later run
+                removes it.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="s3-forget">Copy</button>
+                <pre><code id="s3-forget">stowmark forget --repo s3://my-backups/laptop \
+  --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune \
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
+            </div>
+        </section>
+
+        <section class="docs-section" id="permissions">
+            <h2>Permissions</h2>
+            <p>On top of the usual permissions to read, write, list and delete objects, the credentials need:</p>
+            <ul class="docs-list">
+                <li><code>s3:GetBucketObjectLockConfiguration</code></li>
+                <li><code>s3:PutObjectRetention</code> and <code>s3:GetObjectRetention</code></li>
+                <li><code>s3:ListBucketVersions</code> and <code>s3:DeleteObjectVersion</code></li>
+            </ul>
+            <p>Do not give them <code>s3:BypassGovernanceRetention</code>.</p>
+        </section>
+
+        <section class="docs-section" id="gcs">
+            <h2>Google Cloud Storage</h2>
+            <p>
+                The same options work with a <code>gcs://</code> address. Create the bucket with per-object retention,
+                which cannot be enabled later, and turn on versioning.
+            </p>
+            <div class="code-block">
+                <button type="button" class="copy-button" data-copy-target="gcs-bucket">Copy</button>
+                <pre><code id="gcs-bucket">gcloud storage buckets create gs://my-backups --enable-per-object-retention
+gcloud storage buckets update gs://my-backups --versioning</code></pre>
+            </div>
+        </section>
+
+        <section class="docs-section" id="next">
+            <h2>Next steps</h2>
+            <ul class="docs-list">
+                <li><a href="/#install">Download Stowmark</a> for Linux or Windows.</li>
+                <li><a href="/smb-nas-backup">Keep another copy on a NAS over SMB</a>, which is faster to restore from at home.</li>
+                <li>Every option is in the <a href="/docs">command reference</a>.</li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-brand">
+        <img src="assets/favicon.png" alt="" width="32" height="32">
+        <div>
+            <span>stowmark</span>
+            <p>Open source software.</p>
+        </div>
+    </div>
+
+    <div class="footer-projects">
+        <div class="footer-project">
+            <strong>stowmark</strong>
+            <div class="footer-links">
+                <a href="https://github.com/bruli-lab/stowmark">GitHub</a>
+                <a href="https://github.com/bruli-lab/stowmark/releases">Releases</a>
+                <a href="https://github.com/bruli-lab/stowmark/issues">Issues</a>
+            </div>
+        </div>
+
+        <div class="footer-project">
+            <strong>stowmark-console</strong>
+            <div class="footer-links">
+                <a href="https://github.com/bruli-lab/stowmark-console">GitHub</a>
+                <a href="https://github.com/bruli-lab/stowmark-console/releases">Releases</a>
+                <a href="https://github.com/bruli-lab/stowmark-console/issues">Issues</a>
+            </div>
+        </div>
+
+        <div class="footer-project">
+            <strong>stowmark-observability</strong>
+            <div class="footer-links">
+                <a href="https://github.com/bruli-lab/stowmark-observability">GitHub</a>
+                <a href="https://github.com/bruli-lab/stowmark-observability/releases">Releases</a>
+                <a href="https://github.com/bruli-lab/stowmark-observability/issues">Issues</a>
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

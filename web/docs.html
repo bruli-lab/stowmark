@@ -103,16 +103,21 @@
             <div class="code-block">
                 <button type="button" class="copy-button" data-copy-target="docs-getting-started">Copy</button>
                 <pre><code id="docs-getting-started">stowmark key generate --folder ~/.stowmark/keys
+# Replace &lt;key-id&gt; with the name given to your key files
 stowmark init --repo ~/backups/documents --version 3 --compression zstd \
-  --public-key ~/.stowmark/keys/stowmark-public.pem
+  --public-key ~/.stowmark/keys/&lt;key-id&gt;-public.pem
 stowmark snapshot create ./documents --repo ~/backups/documents \
-  --private-key ~/.stowmark/keys/stowmark-private.pem
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem
 stowmark snapshot list --repo ~/backups/documents \
-  --private-key ~/.stowmark/keys/stowmark-private.pem</code></pre>
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
             </div>
             <p>
                 Every command that reads or writes repository data takes a repository lock. Create, restore, verify
                 and check share it; init, rekey, rewrap, forget and prune need it exclusively.
+            </p>
+            <p>
+                Step-by-step guides: <a href="/smb-nas-backup">back up to a NAS over SMB</a> and
+                <a href="/s3-object-lock-backup">immutable backups with S3 Object Lock</a>.
             </p>
         </section>
 
@@ -159,7 +164,7 @@ stowmark snapshot list --repo ~/backups/documents \
             </p>
 
             <h3 id="key-generate"><code>key generate</code></h3>
-            <p>Create a new RSA key pair: <code>stowmark-public.pem</code> and <code>stowmark-private.pem</code>.</p>
+            <p>Create a new RSA key pair: <code>&lt;key-id&gt;-public.pem</code> and <code>&lt;key-id&gt;-private.pem</code>.</p>
             <table class="docs-options">
                 <thead><tr><th>Flag</th><th>Description</th></tr></thead>
                 <tbody>

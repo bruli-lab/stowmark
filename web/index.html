@@ -3,14 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Stowmark is an open source command-line backup tool: deduplicated, immutable snapshots with optional encryption, on local disk, SSH, SMB, S3, Google Cloud Storage or WebDAV.">
+    <meta name="description" content="Stowmark is open source backup software for Linux and Windows. Encrypted, deduplicated snapshots from the command line to a local disk, NAS, SSH, S3, Google Cloud or WebDAV.">
     <meta name="theme-color" content="#070B14">
 
     <link rel="canonical" href="https://stowmark.dev/">
 
     <meta property="og:site_name" content="Stowmark">
-    <meta property="og:title" content="Stowmark — Open source snapshot &amp; backup tool">
-    <meta property="og:description" content="Stowmark is an open source command-line backup tool: deduplicated, immutable snapshots with optional encryption, on local disk, SSH, SMB, S3, Google Cloud Storage or WebDAV.">
+    <meta property="og:title" content="Stowmark — Open source backup software for Linux and Windows">
+    <meta property="og:description" content="Stowmark is open source backup software for Linux and Windows. Encrypted, deduplicated snapshots from the command line to a local disk, NAS, SSH, S3, Google Cloud or WebDAV.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://stowmark.dev/">
     <meta property="og:image" content="https://stowmark.dev/assets/brand-image.png">
@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="Stowmark open source backup tool">
     <meta name="twitter:card" content="summary_large_image">
 
-    <title>Stowmark — Open source snapshot &amp; backup tool</title>
+    <title>Stowmark — Open source backup software for Linux and Windows</title>
 
     <link rel="icon" href="assets/favicon.png" type="image/png" sizes="96x96">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -39,7 +39,7 @@
           "@type": "SoftwareApplication",
           "name": "Stowmark",
           "url": "https://stowmark.dev/",
-          "description": "Open source command-line tool that creates immutable, content-addressed snapshots and restores them.",
+          "description": "Stowmark is open source backup software for Linux and Windows. Encrypted, deduplicated snapshots from the command line to a local disk, NAS, SSH, S3, Google Cloud or WebDAV.",
           "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "Linux, Windows",
           "image": "https://stowmark.dev/assets/brand-image.png",
@@ -80,11 +80,12 @@
 <main>
     <section class="hero">
         <div class="hero-copy">
-            <p class="eyebrow">OPEN SOURCE BACKUP TOOL</p>
+            <p class="eyebrow">OPEN SOURCE BACKUP SOFTWARE</p>
             <h1>Immutable snapshots.<br><span>Simple restores.</span></h1>
             <p class="lead">
-                Stowmark creates content-addressed snapshots of your files without
-                duplicating unchanged data.
+                Stowmark is command-line backup software for Linux and Windows. It keeps
+                snapshots of your files on a disk, a NAS or the cloud, without storing
+                unchanged files twice.
             </p>
 
             <div class="hero-actions">
@@ -137,6 +138,24 @@
                 <div class="feature-icon">03</div>
                 <h3>Simple CLI</h3>
                 <p>A small command-line tool designed to be understandable and scriptable.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">04</div>
+                <h3>Optional encryption</h3>
+                <p>Data is encrypted with AES-256-GCM on your computer, before it reaches the storage.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">05</div>
+                <h3>Your choice of storage</h3>
+                <p>Local disk, SSH, a <a href="/smb-nas-backup">NAS over SMB</a>, S3 and compatible services, Google Cloud Storage or WebDAV.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">06</div>
+                <h3>Protected from deletion</h3>
+                <p>With <a href="/s3-object-lock-backup">S3 Object Lock</a>, the storage refuses to delete a backup before the date you set.</p>
             </article>
         </div>
     </section>
@@ -327,7 +346,9 @@
             <h2>Create your first snapshot</h2>
             <p class="section-description">
                 Every command and option, encryption included, is in the
-                <a href="/docs">documentation</a>.
+                <a href="/docs">documentation</a>. There are also guides to back up
+                <a href="/smb-nas-backup">to a NAS over SMB</a> and
+                <a href="/s3-object-lock-backup">to S3 with Object Lock</a>.
             </p>
         </div>
 
