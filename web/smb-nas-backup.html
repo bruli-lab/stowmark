@@ -106,10 +106,10 @@
             </p>
             <div class="code-block">
                 <button type="button" class="copy-button" data-copy-target="smb-init">Copy</button>
-                <pre><code id="smb-init">export STOWMARK_SMB_PASSWORD="&lt;password&gt;"
+                <pre><code id="smb-init"><!--email_off-->export STOWMARK_SMB_PASSWORD="&lt;password&gt;"
 stowmark init --repo smb://backup@nas.local/backups/laptop \
   --version 3 --compression zstd \
-  --public-key ~/.stowmark/keys/&lt;key-id&gt;-public.pem</code></pre>
+  --public-key ~/.stowmark/keys/&lt;key-id&gt;-public.pem<!--/email_off--></code></pre>
             </div>
             <p>
                 In the address, <code>backup</code> is the SMB user, <code>nas.local</code> the NAS,
@@ -122,9 +122,9 @@ stowmark init --repo smb://backup@nas.local/backups/laptop \
             <h2>Create a snapshot</h2>
             <div class="code-block">
                 <button type="button" class="copy-button" data-copy-target="smb-create">Copy</button>
-                <pre><code id="smb-create">stowmark snapshot create ~/documents \
+                <pre><code id="smb-create"><!--email_off-->stowmark snapshot create ~/documents \
   --repo smb://backup@nas.local/backups/laptop \
-  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem<!--/email_off--></code></pre>
             </div>
             <p>
                 Run the same command again whenever you want another snapshot. Files that have not changed are not
@@ -138,7 +138,7 @@ stowmark init --repo smb://backup@nas.local/backups/laptop \
             <p>List the snapshots to find the one you want, check it, and restore it to an empty folder.</p>
             <div class="code-block">
                 <button type="button" class="copy-button" data-copy-target="smb-restore">Copy</button>
-                <pre><code id="smb-restore">stowmark snapshot list --repo smb://backup@nas.local/backups/laptop \
+                <pre><code id="smb-restore"><!--email_off-->stowmark snapshot list --repo smb://backup@nas.local/backups/laptop \
   --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem
 
 stowmark snapshot verify --id &lt;snapshot-id&gt; \
@@ -148,7 +148,7 @@ stowmark snapshot verify --id &lt;snapshot-id&gt; \
 stowmark snapshot restore --id &lt;snapshot-id&gt; \
   --repo smb://backup@nas.local/backups/laptop \
   --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem \
-  --destination ~/restored</code></pre>
+  --destination ~/restored<!--/email_off--></code></pre>
             </div>
         </section>
 
@@ -161,9 +161,9 @@ stowmark snapshot restore --id &lt;snapshot-id&gt; \
             </p>
             <div class="code-block">
                 <button type="button" class="copy-button" data-copy-target="smb-forget">Copy</button>
-                <pre><code id="smb-forget">stowmark forget --repo smb://backup@nas.local/backups/laptop \
+                <pre><code id="smb-forget"><!--email_off-->stowmark forget --repo smb://backup@nas.local/backups/laptop \
   --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune \
-  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem</code></pre>
+  --private-key ~/.stowmark/keys/&lt;key-id&gt;-private.pem<!--/email_off--></code></pre>
             </div>
         </section>
 
